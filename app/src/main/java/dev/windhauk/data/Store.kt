@@ -46,6 +46,14 @@ class Store(context: Context) {
         get() = Secure.decrypt(prefs.getString("key_openrouter", "") ?: "")
         set(value) = prefs.edit().putString("key_openrouter", Secure.encrypt(value)).apply()
 
+    var imageKey: String
+        get() = Secure.decrypt(prefs.getString("key_image", "") ?: "")
+        set(value) = prefs.edit().putString("key_image", Secure.encrypt(value)).apply()
+
+    var imageModel: String
+        get() = prefs.getString("image_model", "gpt-image-1") ?: "gpt-image-1"
+        set(value) = prefs.edit().putString("image_model", value).apply()
+
     var provider: String
         get() = prefs.getString("provider", "groq") ?: "groq"
         set(value) = prefs.edit().putString("provider", value).apply()

@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.sp
 import dev.windhauk.data.Store
 import dev.windhauk.ui.chat.ChatScreen
 import dev.windhauk.ui.home.HomeScreen
+import dev.windhauk.ui.image.ImageScreen
+import dev.windhauk.ui.library.LibraryScreen
 import dev.windhauk.ui.music.MusicScreen
 import dev.windhauk.ui.nav.Destination
 import dev.windhauk.ui.settings.SettingsScreen
@@ -73,6 +75,16 @@ fun WindhaukApp() {
             Destination.Music -> MusicScreen(
                 store = store,
                 onMenu = { menuOpen = true }
+            )
+            Destination.Image -> ImageScreen(
+                store = store,
+                onMenu = { menuOpen = true },
+                onOpenSettings = { destination = Destination.Settings }
+            )
+            Destination.Library -> LibraryScreen(
+                store = store,
+                onMenu = { menuOpen = true },
+                onOpenChat = { destination = Destination.Chat }
             )
             Destination.Tasks -> ListScreen(
                 store = store,
