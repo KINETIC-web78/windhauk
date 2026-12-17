@@ -13,8 +13,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+enum class WinExpression { Neutral, Happy, Focused, Surprised }
+
 @Composable
-fun WinSphere(diameter: Dp = 160.dp, modifier: Modifier = Modifier) {
+fun WinSphere(
+    diameter: Dp = 160.dp,
+    expression: WinExpression = WinExpression.Neutral,
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier.size(diameter)) {
         val r = this.size.minDimension / 2f
         val c = Offset(this.size.width / 2f, this.size.height / 2f)
@@ -45,24 +51,77 @@ fun WinSphere(diameter: Dp = 160.dp, modifier: Modifier = Modifier) {
         )
 
         drawCircle(
-            color = Color.White.copy(alpha = 0.30f),
+            color = Color.White.copy(alpha = 0.28f),
             radius = r - 0.75.dp.toPx(),
             center = c,
             style = Stroke(width = 1.5.dp.toPx())
         )
 
-        val eye = r * 0.070f
-        drawCircle(Color(0xFF05060A), eye, Offset(c.x - r * 0.27f, c.y - r * 0.06f))
-        drawCircle(Color(0xFF05060A), eye, Offset(c.x + r * 0.27f, c.y - r * 0.06f))
+        val eyeRadius = when (expression) {
+            WinExpression.Surprised -> r * 0.085f
+            else -> r * 0.070f
+        }
+        val eyeY = when (expression) {
+            WinExpression.Happy -> r * -0.02f
+            WinExpression.Focused -> r * -0.02f
+            else -> r * -0.06f
+        }
 
-        drawArc(
-            color = Color(0xFF05060A),
-            startAngle = 25f,
-            sweepAngle = 130f,
-            useCenter = false,
-            topLeft = Offset(c.x - r * 0.20f, c.y + r * 0.06f),
-            size = Size(r * 0.40f, r * 0.36f),
-            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-        )
+        if (expression == WinExpression.Happy) {
+            drawArc(
+                color = Color(0xFF05060A),
+                startAngle = 200f,
+                sweepAngle = 140f,
+                useCenter = false,
+                topLeft = Offset(c.x - r * 0.34f, c.y - r * 0.10f),
+                size = Size(r * 0.16f, r * 0.14f),
+                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+            )
+            drawArc(
+                color = Color(0xFF05060A),
+                startAngle = 200f,
+                sweepAngle = 140f,
+                useCenter = false,
+                topLeft = Offset(c.x + r * 0.18f, c.y - r * 0.10f),
+                size = Size(r * 0.16f, r * 0.14f),
+                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+            )
+        } else {
+            drawCircle(Color(0xFF05060A), eyeRadius, Offset(c.x - r * 0.27f, c.y + eyeY))
+            drawCircle(Color(0xFF05060A), eyeRadius, Offset(c.x + r * 0.27f, c.y + eyeY))
+        }
+
+        when (expression) {
+            WinExpression.Happy -> drawArc(
+                color = Color(0xFF05060A),
+                startAngle = 25f,
+                sweepAngle = 130f,
+                useCenter = false,
+                topLeft = Offset(c.x - r * 0.22f, c.y + r * 0.10f),
+                size = Size(r * 0.44f, r * 0.30f),
+                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+            )
+            WinExpression.Surprised -> drawCircle(
+                color = Color(0xFF05060A),
+                radius = r * 0.05f,
+                center = Offset(c.x, c.y + r * 0.24f)
+            )
+            WinExpression.Focused -> drawLine(
+                color = Color(0xFF05060A),
+                start = Offset(c.x - r * 0.16f, c.y + r * 0.26f),
+                end = Offset(c.x + r * 0.16f, c.y + r * 0.26f),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            WinExpression.Neutral -> drawArc(
+                color = Color(0xFF05060A),
+                startAngle = 25f,
+                sweepAngle = 130f,
+                useCenter = false,
+                topLeft = Offset(c.x - r * 0.20f, c.y + r * 0.08f),
+                size = Size(r * 0.40f, r * 0.34f),
+                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+            )
+        }
     }
 }

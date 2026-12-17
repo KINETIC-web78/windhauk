@@ -20,21 +20,34 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.windhauk.data.Store
 import dev.windhauk.ui.home.HomeScreen
+import dev.windhauk.ui.nav.Destination
+import dev.windhauk.ui.settings.SettingsScreen
+import dev.windhauk.ui.tasks.ListScreen
+import dev.windhauk.ui.theme.Alpha
 import dev.windhauk.ui.theme.Ink
+import dev.windhauk.ui.theme.Space
+import dev.windhauk.ui.theme.Type
 import dev.windhauk.ui.theme.Void
 
 @Composable
 fun WindhaukApp() {
+    val context = LocalContext.current
+    val store = remember { Store(context) }
+    var destination by remember { mutableStateOf(Destination.Home) }
     var menuOpen by remember { mutableStateOf(false) }
+
     val menuWidth by animateDpAsState(
-        targetValue = if (menuOpen) 252.dp else 0.dp,
+        targetValue = if (menuOpen) 256.dp else 0.dp,
         animationSpec = spring(stiffness = 420f),
         label = "menuWidth"
     )
@@ -44,7 +57,24 @@ fun WindhaukApp() {
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF08080A), Void)))
     ) {
-        HomeScreen(onMenu = { menuOpen = true })
+        when (destination) {
+            Destination.Home -> HomeScreen(
+                onNavigate = { destination = it },
+                onMenu = { menuOpen = true }
+            )
+            Destination.Tasks -> ListScreen(
+                store = store,
+                onMenu = { menuOpen = true }
+            )
+            Destination.Settings -> SettingsScreen(
+                store = store,
+                onMenu = { menuOpen = true }
+            )
+            else -> ModulePlaceholder(
+                destination = destination,
+                onMenu = { menuOpen = true }
+            )
+        }
 
         Row(Modifier.fillMaxSize()) {
             Box(
@@ -53,7 +83,15 @@ fun WindhaukApp() {
                     .width(menuWidth)
                     .background(Color(0xFF0B0B0E))
             ) {
-                if (menuOpen) SideBar()
+                if (menuOpen) {
+                    SideBar(
+                        current = destination,
+                        onSelect = {
+                            destination = it
+                            menuOpen = false
+                        }
+                    )
+                }
             }
             Box(
                 modifier = Modifier
@@ -65,34 +103,54 @@ fun WindhaukApp() {
 }
 
 @Composable
-private fun SideBar() {
-    val items = listOf(
-        "Accueil", "Chat", "Music Studio", "Image Studio",
-        "List", "Bibliotheque", "Parametres"
-    )
-
+private fun SideBar(current: Destination, onSelect: (Destination) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(horizontal = 20.dp, vertical = 56.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+            .padding(horizontal = Space.l, vertical = Space.xxl),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = "WINDHAUK",
-            color = Ink.copy(alpha = 0.40f),
-            fontSize = 10.sp,
+            color = Ink.copy(alpha = Alpha.tertiary),
+            fontSize = Type.micro,
             fontWeight = FontWeight.Medium,
             letterSpacing = 3.sp
         )
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(Space.l))
 
-        items.forEach { label ->
+        Destination.entries.forEach { item ->
             Text(
-                text = label,
-                color = if (label == "Accueil") Ink else Ink.copy(alpha = 0.65f),
-                fontSize = 15.sp,
-                modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
+                text = item.label,
+                color = if (item == current) Ink else Ink.copy(alpha = Alpha.secondary),
+                fontSize = Type.body,
+                modifier = Modifier
+                    .clickable { onSelect(item) }
+                    .padding(vertical = 12.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ModulePlaceholder(destination: Destination, onMenu: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = Space.l)
+    ) {
+        Spacer(Modifier.height(Space.xxl))
+
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(destination.label, color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
+            Text(
+                "Menu",
+                color = Ink.copy(alpha = Alpha.secondary),
+                fontSize = Type.caption,
+                modifier = Modifier
+                    .clickable(onClick = onMenu)
+                    .padding(8.dp)
             )
         }
     }

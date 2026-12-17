@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,60 +20,69 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.windhauk.ui.glass.glassSurface
+import dev.windhauk.ui.glass.GlassSurface
+import dev.windhauk.ui.nav.Destination
+import dev.windhauk.ui.theme.Alpha
 import dev.windhauk.ui.theme.Ink
+import dev.windhauk.ui.theme.Radius
+import dev.windhauk.ui.theme.Space
+import dev.windhauk.ui.theme.Type
+import dev.windhauk.ui.win.WinExpression
 import dev.windhauk.ui.win.WinSphere
 
 @Composable
-fun HomeScreen(onMenu: () -> Unit) {
+fun HomeScreen(onNavigate: (Destination) -> Unit, onMenu: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = Space.l),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(52.dp))
+        Spacer(Modifier.height(Space.xxl))
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Box(
-                modifier = Modifier
-                    .glassSurface(RoundedCornerShape(22.dp))
-                    .clickable(onClick = onMenu)
-                    .padding(horizontal = 18.dp, vertical = 11.dp)
+            GlassSurface(
+                modifier = Modifier.clickable(onClick = onMenu),
+                shape = RoundedCornerShape(Radius.control)
             ) {
-                Text("Menu", color = Ink, fontSize = 13.sp)
+                Text(
+                    text = "Menu",
+                    color = Ink,
+                    fontSize = Type.caption,
+                    modifier = Modifier.padding(horizontal = Space.m, vertical = 10.dp)
+                )
             }
         }
 
         Spacer(Modifier.weight(1f))
 
-        WinSphere(diameter = 176.dp)
+        WinSphere(diameter = 172.dp, expression = WinExpression.Neutral)
 
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(Space.xl))
 
         Text(
             text = "WIN",
             color = Ink,
-            fontSize = 28.sp,
+            fontSize = Type.display,
             fontWeight = FontWeight.Light,
-            letterSpacing = 8.sp
+            letterSpacing = 10.sp
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Space.s))
 
         Text(
             text = "Votre assistant personnel.",
-            color = Ink.copy(alpha = 0.55f),
-            fontSize = 14.sp,
+            color = Ink.copy(alpha = Alpha.secondary),
+            fontSize = Type.body,
             textAlign = TextAlign.Center
         )
 
-        Spacer(Modifier.height(34.dp))
+        Spacer(Modifier.height(Space.xl))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickAction("Parler")
-            QuickAction("Image")
-            QuickAction("Tache")
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            HomeAction("Parler") { onNavigate(Destination.Chat) }
+            HomeAction("Image") { onNavigate(Destination.Image) }
+            HomeAction("Taches") { onNavigate(Destination.Tasks) }
         }
 
         Spacer(Modifier.weight(1.2f))
@@ -80,12 +90,15 @@ fun HomeScreen(onMenu: () -> Unit) {
 }
 
 @Composable
-private fun QuickAction(label: String) {
-    Box(
+private fun HomeAction(label: String, onClick: () -> Unit) {
+    GlassSurface(
         modifier = Modifier
-            .glassSurface(RoundedCornerShape(18.dp))
-            .padding(horizontal = 16.dp, vertical = 11.dp)
+            .widthIn(min = 84.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(Radius.small)
     ) {
-        Text(label, color = Ink, fontSize = 12.sp)
+        Box(Modifier.padding(horizontal = Space.m, vertical = 11.dp)) {
+            Text(label, color = Ink, fontSize = Type.caption)
+        }
     }
 }
