@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.windhauk.data.Store
+import dev.windhauk.ui.chat.ChatScreen
 import dev.windhauk.ui.home.HomeScreen
 import dev.windhauk.ui.nav.Destination
 import dev.windhauk.ui.settings.SettingsScreen
@@ -47,7 +48,7 @@ fun WindhaukApp() {
     var menuOpen by remember { mutableStateOf(false) }
 
     val menuWidth by animateDpAsState(
-        targetValue = if (menuOpen) 256.dp else 0.dp,
+        targetValue = if (menuOpen) 264.dp else 0.dp,
         animationSpec = spring(stiffness = 420f),
         label = "menuWidth"
     )
@@ -61,6 +62,11 @@ fun WindhaukApp() {
             Destination.Home -> HomeScreen(
                 onNavigate = { destination = it },
                 onMenu = { menuOpen = true }
+            )
+            Destination.Chat -> ChatScreen(
+                store = store,
+                onMenu = { menuOpen = true },
+                onOpenSettings = { destination = Destination.Settings }
             )
             Destination.Tasks -> ListScreen(
                 store = store,
@@ -142,7 +148,7 @@ private fun ModulePlaceholder(destination: Destination, onMenu: () -> Unit) {
     ) {
         Spacer(Modifier.height(Space.xxl))
 
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(destination.label, color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
             Text(
                 "Menu",
@@ -153,5 +159,13 @@ private fun ModulePlaceholder(destination: Destination, onMenu: () -> Unit) {
                     .padding(8.dp)
             )
         }
+
+        Spacer(Modifier.height(Space.m))
+
+        Text(
+            "Module en cours de construction.",
+            color = Ink.copy(alpha = Alpha.tertiary),
+            fontSize = Type.body
+        )
     }
 }
