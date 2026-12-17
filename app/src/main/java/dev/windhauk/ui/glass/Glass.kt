@@ -5,7 +5,6 @@ import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -33,7 +32,6 @@ half4 main(float2 fragCoord) {
     float2 dir = p / max(halfSize, float2(1.0));
     float len = clamp(length(dir), 0.0, 1.0);
 
-    // refraction : l'environnement se courbe vers le bord, comme une lentille epaisse
     float2 bent = dir * (1.0 + 0.14 * pow(len, 3.0));
 
     float glow = 0.5 - 0.4 * clamp(bent.y, -1.0, 1.0);
@@ -49,10 +47,6 @@ half4 main(float2 fragCoord) {
 }
 """
 
-/**
- * Surface vitree : refraction par shader AGSL sur Android 13 et plus,
- * repli sur une teinte unie sur les versions anterieures.
- */
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,

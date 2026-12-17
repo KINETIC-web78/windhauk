@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,10 +53,19 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
     ) {
         Spacer(Modifier.height(Space.xxl))
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text("List", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
             GlassSurface(Modifier.clickable(onClick = onMenu), RoundedCornerShape(Radius.control)) {
-                Text("Menu", color = Ink, fontSize = Type.caption, modifier = Modifier.padding(horizontal = Space.m, vertical = 10.dp))
+                Text(
+                    "Menu",
+                    color = Ink,
+                    fontSize = Type.caption,
+                    modifier = Modifier.padding(horizontal = Space.m, vertical = 10.dp)
+                )
             }
         }
 
@@ -64,7 +74,13 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
         OutlinedTextField(
             value = draft,
             onValueChange = { draft = it },
-            placeholder = { Text("Je dois acheter des chaussures samedi", color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.body) },
+            placeholder = {
+                Text(
+                    "Je dois acheter des chaussures samedi",
+                    color = Ink.copy(alpha = Alpha.tertiary),
+                    fontSize = Type.body
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             textStyle = androidx.compose.ui.text.TextStyle(color = Ink, fontSize = Type.body),
             singleLine = true
@@ -100,10 +116,7 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 items(tasks) { task ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         GlassSurface(
                             Modifier
                                 .weight(1f)
@@ -122,9 +135,7 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
                         }
                         Spacer(Modifier.size(8.dp))
                         GlassSurface(
-                            Modifier.clickable {
-                                persist(tasks.filterNot { it.id == task.id })
-                            },
+                            Modifier.clickable { persist(tasks.filterNot { it.id == task.id }) },
                             RoundedCornerShape(Radius.small)
                         ) {
                             Text(
