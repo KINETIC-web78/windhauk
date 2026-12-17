@@ -108,4 +108,9 @@ class Store(context: Context) {
         list.forEach { array.put(it) }
         prefs.edit().putString("memory", array.toString()).apply()
     }
+    fun readText(key: String): String = prefs.getString(key, "") ?: ""
+
+    fun writeText(key: String, value: String) {
+        prefs.edit().putString(key, value).apply()
+    }
 }
