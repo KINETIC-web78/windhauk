@@ -1,8 +1,15 @@
 package dev.windhauk.ui.win
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -19,19 +26,32 @@ enum class WinExpression { Neutral, Happy, Focused, Surprised }
 fun WinSphere(
     diameter: Dp = 160.dp,
     expression: WinExpression = WinExpression.Neutral,
+    animate: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    val transition = rememberInfiniteTransition(label = "win")
+    val pulse by transition.animateFloat(
+        initialValue = 0.965f,
+        targetValue = 1.035f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2800, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse"
+    )
+    val scale = if (animate) pulse else 1f
+
     Canvas(modifier.size(diameter)) {
-        val r = this.size.minDimension / 2f
+        val r = this.size.minDimension / 2f * scale
         val c = Offset(this.size.width / 2f, this.size.height / 2f)
 
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(Color(0x334FA8FF), Color(0x00000000)),
                 center = c,
-                radius = r * 1.7f
+                radius = r * 1.8f
             ),
-            radius = r * 1.7f,
+            radius = r * 1.8f,
             center = c
         )
 

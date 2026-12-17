@@ -1,6 +1,8 @@
 package dev.windhauk.data
 
 import android.content.Context
+import dev.windhauk.notify.Notifications
+import dev.windhauk.widget.WinWidgetProvider
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -10,6 +12,7 @@ data class ChatTurn(val role: String, val content: String)
 
 class Store(context: Context) {
 
+    private val app: Context = context.applicationContext
     private val prefs = context.getSharedPreferences("windhauk", Context.MODE_PRIVATE)
 
     fun tasks(): List<Task> {
@@ -36,6 +39,7 @@ class Store(context: Context) {
             )
         }
         prefs.edit().putString("tasks", array.toString()).apply()
+        runCatching { WinWidgetProvider.refreshAll(app) }
     }
 
     var groqKey: String
@@ -86,6 +90,16 @@ class Store(context: Context) {
             array.put(JSONObject().put("role", turn.role).put("content", turn.content))
         }
         prefs.edit().putString("chat", array.toString()).apply()
+
+        val last = kept.lastOrNull()
+        if (last != null &&
+            last.role == "assistant" &&
+            last.content.isNotBlank() &&
+            !AppState.foreground &&
+            readText("notify_reply") != "0"
+        ) {
+            runCatching { Notifications.post(app, "WIN", last.content.take(220)) }
+        }
     }
 
     fun clearHistory() = prefs.edit().putString("chat", "[]").apply()
@@ -116,6 +130,7 @@ class Store(context: Context) {
         list.forEach { array.put(it) }
         prefs.edit().putString("memory", array.toString()).apply()
     }
+
     fun readText(key: String): String = prefs.getString(key, "") ?: ""
 
     fun writeText(key: String, value: String) {
