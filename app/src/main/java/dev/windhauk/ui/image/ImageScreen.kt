@@ -69,7 +69,8 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var resultFile by remember { mutableStateOf<String?>(null) }
-    var history by remember { mutableStateOf(imageFolder(context).listFiles()?.sortedByDescending { it.name }?.take(6)?.map { it.absolutePath } ?: emptyList()) }
+    fun collectHistory(): List<String> = imageFolder(context).listFiles()?.sortedByDescending { it.name }?.take(6)?.map { it.absolutePath } ?: emptyList()
+    var history by remember { mutableStateOf(collectHistory()) }
 
     fun generate() {
         val text = prompt.trim()
@@ -84,7 +85,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
             try {
                 val path = withContext(Dispatchers.IO) { requestImage(store, text, style, size, context) }
                 resultFile = path
-                history = imageFolder(context).listFiles()?.sortedByDescending { it.name }?.take(6)?.map { it.absolutePath } ?: emptyList()
+                history = collectHistory()
             } catch (failure: Exception) {
                 error = failure.message ?: "Echec de la generation."
             } finally {
