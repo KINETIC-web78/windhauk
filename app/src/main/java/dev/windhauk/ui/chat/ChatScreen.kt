@@ -1,5 +1,6 @@
 package dev.windhauk.ui.chat
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,8 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import dev.windhauk.data.ChatTurn
 import dev.windhauk.data.Store
@@ -154,7 +158,7 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                 )
                 Spacer(Modifier.height(Space.s))
                 Text(
-                    "Parle-moi de ta journee, d'une idee ou d'une tache.",
+                    "Parle-moi de ta journée, d'une idée ou d'une tâche.",
                     color = Ink.copy(alpha = Alpha.tertiary),
                     fontSize = Type.body,
                     textAlign = TextAlign.Center
@@ -190,7 +194,7 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                     if (!agent.configured()) {
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Ouvrir les parametres",
+                            "Ouvrir les paramètres",
                             color = Ink,
                             fontSize = Type.caption,
                             fontWeight = FontWeight.Medium,
@@ -210,37 +214,48 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
 
         Spacer(Modifier.height(Space.s))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        GlassSurface(
+            Modifier.fillMaxWidth(),
+            RoundedCornerShape(28.dp)
         ) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = { input = it },
-                placeholder = {
-                    Text(
-                        "Ecrire a WIN",
-                        color = Ink.copy(alpha = Alpha.tertiary),
-                        fontSize = Type.body
-                    )
-                },
-                modifier = Modifier.weight(1f),
-                textStyle = TextStyle(color = Ink, fontSize = Type.body),
-                maxLines = 4
-            )
-
-            Spacer(Modifier.width(Space.s))
-
-            GlassSurface(
-                Modifier
-                    .size(52.dp)
-                    .clickable(enabled = !busy) { send() },
-                RoundedCornerShape(Radius.control)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Space.m, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                BasicTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = 10.dp),
+                    textStyle = TextStyle(color = Ink, fontSize = Type.body),
+                    cursorBrush = SolidColor(Ink),
+                    maxLines = 4,
+                    decorationBox = { inner ->
+                        if (input.isEmpty()) {
+                            Text(
+                                "Écrire à WIN",
+                                color = Ink.copy(alpha = Alpha.tertiary),
+                                fontSize = Type.body
+                            )
+                        }
+                        inner()
+                    }
+                )
+
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(if (busy) Color.White.copy(alpha = 0.14f) else Ink)
+                        .clickable(enabled = !busy) { send() },
+                    contentAlignment = Alignment.Center
+                ) {
                     Text(
-                        if (busy) "o" else ">",
-                        color = if (busy) Ink.copy(alpha = Alpha.tertiary) else Ink,
+                        if (busy) "…" else "↑",
+                        color = if (busy) Ink.copy(alpha = Alpha.tertiary) else Color.Black,
                         fontSize = Type.title
                     )
                 }
@@ -254,17 +269,17 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(Space.m)
         ) {
             Text(
-                "Memoriser",
+                "Mémoriser",
                 color = Ink.copy(alpha = Alpha.tertiary),
                 fontSize = Type.micro,
                 modifier = Modifier
                     .clickable {
                         val last = turns.lastOrNull { it.role == "user" }
                         if (last == null) {
-                            notice = "Rien a memoriser."
+                            notice = "Rien à mémoriser."
                         } else {
                             store.remember(last.content)
-                            notice = "Ajoute a la memoire de WIN."
+                            notice = "Ajouté à la mémoire de WIN."
                         }
                     }
                     .padding(vertical = 6.dp)
