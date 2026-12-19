@@ -53,7 +53,7 @@ fun LibraryScreen(store: Store, onMenu: () -> Unit, onOpenChat: () -> Unit) {
         Spacer(Modifier.height(Space.xxl))
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Bibliotheque", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
+            Text("Bibliothèque", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
             Text(
                 "Menu",
                 color = Ink.copy(alpha = Alpha.secondary),
@@ -69,9 +69,9 @@ fun LibraryScreen(store: Store, onMenu: () -> Unit, onOpenChat: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             Stat("Messages", turns.size.toString())
             Spacer(Modifier.width(Space.xs))
-            Stat("Taches", tasks.size.toString())
+            Stat("Tâches", tasks.size.toString())
             Spacer(Modifier.width(Space.xs))
-            Stat("Memoire", facts.size.toString())
+            Stat("Mémoire", facts.size.toString())
             Spacer(Modifier.width(Space.xs))
             Stat("Images", images.size.toString())
         }
@@ -83,7 +83,7 @@ fun LibraryScreen(store: Store, onMenu: () -> Unit, onOpenChat: () -> Unit) {
 
         if (images.isEmpty()) {
             Text(
-                "Aucune image generee.",
+                "Aucune image générée.",
                 color = Ink.copy(alpha = Alpha.tertiary),
                 fontSize = Type.body
             )
@@ -95,7 +95,7 @@ fun LibraryScreen(store: Store, onMenu: () -> Unit, onOpenChat: () -> Unit) {
                         if (bitmap != null) {
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
-                                contentDescription = "Image de la bibliotheque",
+                                contentDescription = "Image de la bibliothèque",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .width(156.dp)
@@ -109,12 +109,12 @@ fun LibraryScreen(store: Store, onMenu: () -> Unit, onOpenChat: () -> Unit) {
 
         Spacer(Modifier.height(Space.l))
 
-        Text("Memoire de WIN", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
+        Text("Mémoire de WIN", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
         Spacer(Modifier.height(Space.s))
 
         if (facts.isEmpty()) {
             Text(
-                "Aucun souvenir enregistre. Utilise Memoriser dans le chat.",
+                "Aucun souvenir enregistré. Utilise Mémoriser dans le chat.",
                 color = Ink.copy(alpha = Alpha.tertiary),
                 fontSize = Type.body
             )

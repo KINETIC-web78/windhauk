@@ -6,6 +6,6 @@ enum class Destination(val label: String) {
     Music("Music Studio"),
     Image("Image Studio"),
     Tasks("List"),
-    Library("Bibliotheque"),
-    Settings("Parametres")
+    Library("Bibliothèque"),
+    Settings("Paramètres")
 }

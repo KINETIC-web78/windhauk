@@ -41,9 +41,9 @@ fun HomeScreen(store: Store, onNavigate: (Destination) -> Unit, onMenu: () -> Un
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val greeting = when (hour) {
         in 5..11 -> "Bonjour."
-        in 12..17 -> "Bon apres-midi."
+        in 12..17 -> "Bon après-midi."
         in 18..22 -> "Bonsoir."
-        else -> "Tu es encore la."
+        else -> "Tu es encore là."
     }
 
     Column(
@@ -105,8 +105,8 @@ fun HomeScreen(store: Store, onNavigate: (Destination) -> Unit, onMenu: () -> Un
 
         Text(
             text = buildString {
-                append(if (openTasks == 1) "1 tache" else "$openTasks taches")
-                append("  ·  ")
+                append(if (openTasks == 1) "1 tâche" else "$openTasks tâches")
+                append("  Â·  ")
                 append(if (memories == 1) "1 souvenir" else "$memories souvenirs")
             },
             color = Ink.copy(alpha = Alpha.tertiary),
@@ -125,7 +125,7 @@ fun HomeScreen(store: Store, onNavigate: (Destination) -> Unit, onMenu: () -> Un
 
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             HomeAction("Musique", "brief") { onNavigate(Destination.Music) }
-            HomeAction("Bibliotheque", "memoire") { onNavigate(Destination.Library) }
+            HomeAction("Bibliothèque", "memoire") { onNavigate(Destination.Library) }
         }
 
         Spacer(Modifier.weight(1.15f))

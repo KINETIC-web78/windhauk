@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -76,7 +77,7 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Parametres", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
+            Text("Paramètres", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
             GlassSurface(Modifier.clickable(onClick = onMenu), RoundedCornerShape(Radius.control)) {
                 Text(
                     "Menu",
@@ -113,7 +114,7 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
         OutlinedTextField(
             value = groq,
             onValueChange = { groq = it; saved = false },
-            label = { Text("Cle Groq", fontSize = Type.caption) },
+            label = { Text("Clé Groq", fontSize = Type.caption) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
@@ -125,7 +126,7 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
         OutlinedTextField(
             value = openRouter,
             onValueChange = { openRouter = it; saved = false },
-            label = { Text("Cle OpenRouter", fontSize = Type.caption) },
+            label = { Text("Clé OpenRouter", fontSize = Type.caption) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
@@ -137,7 +138,7 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
         OutlinedTextField(
             value = image,
             onValueChange = { image = it; saved = false },
-            label = { Text("Cle OpenAI (images)", fontSize = Type.caption) },
+            label = { Text("Clé OpenAI (images)", fontSize = Type.caption) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
@@ -149,7 +150,7 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
         OutlinedTextField(
             value = model,
             onValueChange = { model = it; saved = false },
-            label = { Text("Modele du chat", fontSize = Type.caption) },
+            label = { Text("Modèle du chat", fontSize = Type.caption) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             textStyle = TextStyle(color = Ink, fontSize = Type.caption)
@@ -171,7 +172,7 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
             RoundedCornerShape(Radius.control)
         ) {
             Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
-                Text(if (saved) "Enregistre" else "Enregistrer", color = Ink, fontSize = Type.caption)
+                Text(if (saved) "Enregistré" else "Enregistrer", color = Ink, fontSize = Type.caption)
             }
         }
 
@@ -181,9 +182,9 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
         Spacer(Modifier.height(Space.xs))
         Text(
             if (granted) {
-                "Notifications autorisees par Android."
+                "Notifications autorisées par Android."
             } else {
-                "Notifications bloquees : autorise-les pour etre prevenu."
+                "Notifications bloquées : autorise-les pour être prévenu."
             },
             color = Ink.copy(alpha = Alpha.tertiary),
             fontSize = Type.micro
@@ -214,22 +215,24 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                "Prevenir quand WIN repond en arriere-plan",
+                "Prévenir quand WIN répond en arrière-plan",
                 color = Ink.copy(alpha = Alpha.primary),
                 fontSize = Type.micro,
                 modifier = Modifier.weight(1f)
             )
-            Text(
-                if (notifyReply) "actif" else "muet",
-                color = Ink.copy(alpha = if (notifyReply) Alpha.primary else Alpha.tertiary),
-                fontSize = Type.micro,
+            Switch(
+                checked = notifyReply,
+                onCheckedChange = {
+                    notifyReply = it
+                    store.writeText("notify_reply", if (it) "1" else "0")
+                },
                 modifier = Modifier.padding(start = Space.m)
             )
         }
 
         Spacer(Modifier.height(Space.l))
 
-        Text("Memoire de WIN", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
+        Text("Mémoire de WIN", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
         Spacer(Modifier.height(Space.xs))
 
         if (facts.isEmpty()) {
@@ -266,7 +269,7 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
         Spacer(Modifier.height(Space.l))
 
         Text(
-            "Les cles sont chiffrees par Android Keystore et restent sur cet appareil.",
+            "Les clés sont chiffrées par Android Keystore et restent sur cet appareil.",
             color = Ink.copy(alpha = Alpha.tertiary),
             fontSize = Type.micro
         )

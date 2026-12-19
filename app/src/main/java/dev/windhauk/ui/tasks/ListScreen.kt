@@ -109,7 +109,7 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
 
         if (tasks.isEmpty()) {
             Text(
-                "Aucune tache pour le moment.",
+                "Aucune tâche pour le moment.",
                 color = Ink.copy(alpha = Alpha.tertiary),
                 fontSize = Type.body
             )

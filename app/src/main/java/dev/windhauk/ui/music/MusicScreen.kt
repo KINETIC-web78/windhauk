@@ -207,12 +207,12 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(ClipData.newPlainText("Brief WINDHAUK", text))
                     store.writeText("music_brief", text)
-                    notice = "Brief copie. Colle-le dans Twin pour generer l'audio."
+                    notice = "Brief copie. Colle-le dans Twin pour générer l'audio."
                 },
             RoundedCornerShape(Radius.control)
         ) {
             Box(Modifier.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-                Text("Generer le brief", color = Ink, fontSize = Type.caption)
+                Text("Générer le brief", color = Ink, fontSize = Type.caption)
             }
         }
 
@@ -235,7 +235,7 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
                     .padding(vertical = 6.dp)
             )
             Text(
-                "Reinitialiser",
+                "Réinitialiser",
                 color = Ink.copy(alpha = Alpha.tertiary),
                 fontSize = Type.micro,
                 modifier = Modifier
@@ -246,7 +246,7 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
                         bpm = 96
                         sections = listOf("Intro", "Couplet", "Refrain")
                         persist()
-                        notice = "Projet reinitialise."
+                        notice = "Projet réinitialisé."
                     }
                     .padding(vertical = 6.dp)
             )

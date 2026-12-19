@@ -49,7 +49,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-private val styles = listOf("minimal", "editorial", "cinematique", "produit", "abstrait")
+private val styles = listOf("minimal", "editorial", "cinématique", "produit", "abstrait")
 private val sizes = listOf("1024x1024", "1024x1536", "1536x1024")
 
 fun imageFolder(context: Context): File {
@@ -76,7 +76,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
         val text = prompt.trim()
         if (text.isEmpty() || busy) return
         if (store.imageKey.isEmpty()) {
-            error = "Generation non configuree : ajoute une cle OpenAI dans Parametres."
+            error = "Génération non configurée : ajoute une clé OpenAI dans Paramètres."
             return
         }
         busy = true
@@ -87,7 +87,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                 resultFile = path
                 history = collectHistory()
             } catch (failure: Exception) {
-                error = failure.message ?: "Echec de la generation."
+                error = failure.message ?: "Échec de la génération."
             } finally {
                 busy = false
             }
@@ -119,7 +119,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
         OutlinedTextField(
             value = prompt,
             onValueChange = { prompt = it; store.writeText("image_prompt", it) },
-            placeholder = { Text("Decris l'image en une phrase", color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.body) },
+            placeholder = { Text("Décris l'image en une phrase", color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.body) },
             modifier = Modifier.fillMaxWidth(),
             textStyle = TextStyle(color = Ink, fontSize = Type.body),
             maxLines = 4
@@ -176,8 +176,8 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
             Box(Modifier.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
                 Text(
                     when {
-                        busy -> "Generation en cours"
-                        store.imageKey.isEmpty() -> "Non configure"
+                        busy -> "Génération en cours"
+                        store.imageKey.isEmpty() -> "Non configuré"
                         else -> "Generer"
                     },
                     color = if (store.imageKey.isEmpty()) Ink.copy(alpha = Alpha.tertiary) else Ink,
@@ -190,7 +190,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
             Spacer(Modifier.height(Space.s))
             Text(error ?: "", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.micro)
             Text(
-                "Ouvrir les parametres",
+                "Ouvrir les paramètres",
                 color = Ink,
                 fontSize = Type.micro,
                 modifier = Modifier
@@ -205,7 +205,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
             if (bitmap != null) {
                 Image(
                     bitmap = bitmap.asImageBitmap(),
-                    contentDescription = "Image generee",
+                    contentDescription = "Image générée",
                     contentScale = ContentScale.FillWidth,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -216,7 +216,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
 
         if (history.isNotEmpty()) {
             Spacer(Modifier.height(Space.l))
-            Text("Dernieres images", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
+            Text("Dernières images", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
             Spacer(Modifier.height(Space.s))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 history.take(3).forEach { path ->
@@ -242,7 +242,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
 
 private fun requestImage(store: Store, prompt: String, style: String, size: String, context: Context): String {
     val key = store.imageKey
-    if (key.isEmpty()) throw IllegalStateException("Cle OpenAI absente.")
+    if (key.isEmpty()) throw IllegalStateException("Clé OpenAI absente.")
 
     val fullPrompt = prompt + ". Style : " + style + ". Palette monochrome noir et blanc, lumiere maitrisee."
     val payload = JSONObject()
@@ -275,15 +275,15 @@ private fun requestImage(store: Store, prompt: String, style: String, size: Stri
             throw IllegalStateException("Erreur " + code + " : " + message)
         }
 
-        val data = JSONObject(body).optJSONArray("data") ?: throw IllegalStateException("Reponse inattendue.")
-        if (data.length() == 0) throw IllegalStateException("Aucune image renvoyee.")
+        val data = JSONObject(body).optJSONArray("data") ?: throw IllegalStateException("Réponse inattendue.")
+        if (data.length() == 0) throw IllegalStateException("Aucune image renvoyée.")
         val first = data.getJSONObject(0)
 
         val bytes: ByteArray = if (first.has("b64_json")) {
             Base64.decode(first.getString("b64_json"), Base64.DEFAULT)
         } else {
             val url = first.optString("url")
-            if (url.isEmpty()) throw IllegalStateException("Aucune image renvoyee.")
+            if (url.isEmpty()) throw IllegalStateException("Aucune image renvoyée.")
             (URL(url).openConnection() as HttpURLConnection).apply { requestMethod = "GET" }.inputStream.use { it.readBytes() }
         }
 
