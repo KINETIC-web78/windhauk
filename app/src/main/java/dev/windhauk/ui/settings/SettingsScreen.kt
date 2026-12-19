@@ -38,9 +38,16 @@ import dev.windhauk.data.Store
 import dev.windhauk.notify.Notifications
 import dev.windhauk.ui.glass.GlassSurface
 import dev.windhauk.ui.theme.Alpha
+import dev.windhauk.ui.theme.Chip
+import dev.windhauk.ui.theme.EmptyNote
+import dev.windhauk.ui.theme.FieldLabel
 import dev.windhauk.ui.theme.Ink
+import dev.windhauk.ui.theme.PrimaryAction
 import dev.windhauk.ui.theme.Radius
+import dev.windhauk.ui.theme.ScreenHeader
+import dev.windhauk.ui.theme.SectionTitle
 import dev.windhauk.ui.theme.Space
+import dev.windhauk.ui.theme.TextAction
 import dev.windhauk.ui.theme.Type
 
 @Composable
@@ -72,53 +79,32 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
     ) {
         Spacer(Modifier.height(Space.xxl))
 
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Paramètres", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
-            GlassSurface(Modifier.clickable(onClick = onMenu), RoundedCornerShape(Radius.control)) {
-                Text(
-                    "Menu",
-                    color = Ink,
-                    fontSize = Type.caption,
-                    modifier = Modifier.padding(horizontal = Space.m, vertical = 10.dp)
-                )
+        ScreenHeader(title = "Paramètres", onMenu = onMenu)
+
+        Spacer(Modifier.height(Space.xl))
+
+        FieldLabel("Fournisseur du chat")
+        Spacer(Modifier.height(Space.s))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            listOf("groq", "openrouter").forEach { item ->
+                Chip(
+                    label = if (item == "groq") "Groq" else "OpenRouter",
+                    selected = provider == item
+                ) { provider = item }
             }
         }
 
         Spacer(Modifier.height(Space.l))
-
-        Text("Fournisseur du chat", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-        Spacer(Modifier.height(Space.xs))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            listOf("groq", "openrouter").forEach { item ->
-                GlassSurface(
-                    Modifier.clickable { provider = item },
-                    RoundedCornerShape(Radius.small)
-                ) {
-                    Text(
-                        item,
-                        color = if (provider == item) Ink else Ink.copy(alpha = Alpha.tertiary),
-                        fontSize = Type.micro,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(Space.m))
 
         OutlinedTextField(
             value = groq,
             onValueChange = { groq = it; saved = false },
             label = { Text("Clé Groq", fontSize = Type.caption) },
             singleLine = true,
+            shape = RoundedCornerShape(20.dp),
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(color = Ink, fontSize = Type.caption)
+            textStyle = TextStyle(color = Ink, fontSize = Type.body)
         )
 
         Spacer(Modifier.height(Space.s))
@@ -128,9 +114,10 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
             onValueChange = { openRouter = it; saved = false },
             label = { Text("Clé OpenRouter", fontSize = Type.caption) },
             singleLine = true,
+            shape = RoundedCornerShape(20.dp),
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(color = Ink, fontSize = Type.caption)
+            textStyle = TextStyle(color = Ink, fontSize = Type.body)
         )
 
         Spacer(Modifier.height(Space.s))
@@ -140,9 +127,10 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
             onValueChange = { image = it; saved = false },
             label = { Text("Clé OpenAI (images)", fontSize = Type.caption) },
             singleLine = true,
+            shape = RoundedCornerShape(20.dp),
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(color = Ink, fontSize = Type.caption)
+            textStyle = TextStyle(color = Ink, fontSize = Type.body)
         )
 
         Spacer(Modifier.height(Space.s))
@@ -152,56 +140,50 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
             onValueChange = { model = it; saved = false },
             label = { Text("Modèle du chat", fontSize = Type.caption) },
             singleLine = true,
+            shape = RoundedCornerShape(20.dp),
             modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(color = Ink, fontSize = Type.caption)
+            textStyle = TextStyle(color = Ink, fontSize = Type.body)
         )
-
-        Spacer(Modifier.height(Space.m))
-
-        GlassSurface(
-            Modifier
-                .fillMaxWidth()
-                .clickable {
-                    store.groqKey = groq.trim()
-                    store.openRouterKey = openRouter.trim()
-                    store.imageKey = image.trim()
-                    store.provider = provider
-                    store.writeText("model", model.trim())
-                    saved = true
-                },
-            RoundedCornerShape(Radius.control)
-        ) {
-            Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
-                Text(if (saved) "Enregistré" else "Enregistrer", color = Ink, fontSize = Type.caption)
-            }
-        }
 
         Spacer(Modifier.height(Space.l))
 
-        Text("Notifications", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-        Spacer(Modifier.height(Space.xs))
+        PrimaryAction(if (saved) "Enregistré" else "Enregistrer") {
+            store.groqKey = groq.trim()
+            store.openRouterKey = openRouter.trim()
+            store.imageKey = image.trim()
+            store.provider = provider
+            store.writeText("model", model.trim())
+            saved = true
+        }
+
+        Spacer(Modifier.height(Space.xl))
+
+        SectionTitle("Notifications")
+        Spacer(Modifier.height(Space.m))
         Text(
             if (granted) {
                 "Notifications autorisées par Android."
             } else {
                 "Notifications bloquées : autorise-les pour être prévenu."
             },
-            color = Ink.copy(alpha = Alpha.tertiary),
-            fontSize = Type.micro
+            color = Ink.copy(alpha = Alpha.secondary),
+            fontSize = Type.caption
         )
 
-        Spacer(Modifier.height(Space.s))
+        Spacer(Modifier.height(Space.m))
 
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             if (!granted) {
-                SmallAction("Autoriser") { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                Chip("Autoriser", selected = false) {
+                    permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
             }
-            SmallAction("Tester") {
+            Chip("Tester", selected = false) {
                 Notifications.post(context, "WIN", "Les notifications sont actives.", 4200)
             }
         }
 
-        Spacer(Modifier.height(Space.s))
+        Spacer(Modifier.height(Space.m))
 
         Row(
             Modifier
@@ -210,14 +192,14 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
                     notifyReply = !notifyReply
                     store.writeText("notify_reply", if (notifyReply) "1" else "0")
                 }
-                .padding(vertical = 6.dp),
+                .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 "Prévenir quand WIN répond en arrière-plan",
                 color = Ink.copy(alpha = Alpha.primary),
-                fontSize = Type.micro,
+                fontSize = Type.body,
                 modifier = Modifier.weight(1f)
             )
             Switch(
@@ -230,65 +212,43 @@ fun SettingsScreen(store: Store, onMenu: () -> Unit) {
             )
         }
 
-        Spacer(Modifier.height(Space.l))
+        Spacer(Modifier.height(Space.xl))
 
-        Text("Mémoire de WIN", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-        Spacer(Modifier.height(Space.xs))
+        SectionTitle("Mémoire de WIN")
+        Spacer(Modifier.height(Space.m))
 
         if (facts.isEmpty()) {
-            Text("Aucun souvenir.", color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.micro)
+            EmptyNote("Aucun souvenir enregistré.")
         } else {
             facts.forEach { fact ->
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 6.dp),
+                        .padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         fact,
                         color = Ink.copy(alpha = Alpha.primary),
-                        fontSize = Type.micro,
+                        fontSize = Type.body,
                         modifier = Modifier.weight(1f)
                     )
-                    Text(
-                        "retirer",
-                        color = Ink.copy(alpha = Alpha.tertiary),
-                        fontSize = Type.micro,
-                        modifier = Modifier
-                            .clickable {
-                                store.forget(fact)
-                                facts = store.memory()
-                            }
-                            .padding(start = Space.m)
-                    )
+                    TextAction("Retirer", muted = true) {
+                        store.forget(fact)
+                        facts = store.memory()
+                    }
                 }
             }
         }
 
-        Spacer(Modifier.height(Space.l))
+        Spacer(Modifier.height(Space.xl))
 
         Text(
             "Les clés sont chiffrées par Android Keystore et restent sur cet appareil.",
             color = Ink.copy(alpha = Alpha.tertiary),
-            fontSize = Type.micro
+            fontSize = Type.caption
         )
 
         Spacer(Modifier.height(Space.xxl))
-    }
-}
-
-@Composable
-private fun SmallAction(label: String, onClick: () -> Unit) {
-    GlassSurface(
-        Modifier.clickable(onClick = onClick),
-        RoundedCornerShape(Radius.small)
-    ) {
-        Text(
-            label,
-            color = Ink,
-            fontSize = Type.micro,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
-        )
     }
 }

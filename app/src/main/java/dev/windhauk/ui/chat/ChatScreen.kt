@@ -37,14 +37,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.windhauk.data.ChatTurn
 import dev.windhauk.data.Store
 import dev.windhauk.data.WinAgent
 import dev.windhauk.ui.glass.GlassSurface
 import dev.windhauk.ui.theme.Alpha
+import dev.windhauk.ui.theme.Art
 import dev.windhauk.ui.theme.Ink
 import dev.windhauk.ui.theme.Radius
+import dev.windhauk.ui.theme.ScreenHeader
 import dev.windhauk.ui.theme.Space
+import dev.windhauk.ui.theme.TextAction
 import dev.windhauk.ui.theme.Type
 import dev.windhauk.ui.win.WinExpression
 import dev.windhauk.ui.win.WinSphere
@@ -72,7 +76,7 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
         val text = input.trim()
         if (text.isEmpty() || busy) return
         if (!agent.configured()) {
-            error = "WIN n'est pas configure. Ajoute une cle API dans Parametres."
+            error = "WIN n'est pas configuré. Ajoute une clé API dans Paramètres."
             return
         }
         input = ""
@@ -92,7 +96,7 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                 store.saveHistory(next)
                 streaming = ""
             } catch (failure: Exception) {
-                error = failure.message ?: "Echec de la requete."
+                error = failure.message ?: "Échec de la requête."
                 streaming = ""
             } finally {
                 busy = false
@@ -107,32 +111,15 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
     ) {
         Spacer(Modifier.height(Space.xxl))
 
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text("WIN", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
-                Text(
-                    text = if (agent.configured()) {
-                        if (busy) "reflechit" else "en ligne"
-                    } else {
-                        "non configure"
-                    },
-                    color = Ink.copy(alpha = Alpha.tertiary),
-                    fontSize = Type.micro
-                )
-            }
-            Text(
-                "Menu",
-                color = Ink.copy(alpha = Alpha.secondary),
-                fontSize = Type.caption,
-                modifier = Modifier
-                    .clickable(onClick = onMenu)
-                    .padding(8.dp)
-            )
-        }
+        ScreenHeader(
+            title = "WIN",
+            subtitle = when {
+                !agent.configured() -> "non configuré"
+                busy -> "réfléchit…"
+                else -> "en ligne"
+            },
+            onMenu = onMenu
+        )
 
         Spacer(Modifier.height(Space.m))
 
@@ -145,7 +132,7 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                 verticalArrangement = Arrangement.Center
             ) {
                 WinSphere(
-                    diameter = 132.dp,
+                    diameter = 148.dp,
                     expression = if (error != null) WinExpression.Surprised else WinExpression.Happy
                 )
                 Spacer(Modifier.height(Space.l))
@@ -196,11 +183,11 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                         Text(
                             "Ouvrir les paramètres",
                             color = Ink,
-                            fontSize = Type.caption,
-                            fontWeight = FontWeight.Medium,
+                            fontSize = Art.labelText,
+                            fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
                                 .clickable { onOpenSettings() }
-                                .padding(vertical = 4.dp)
+                                .padding(vertical = 12.dp)
                         )
                     }
                 }
@@ -209,19 +196,19 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
 
         if (notice != null) {
             Spacer(Modifier.height(Space.s))
-            Text(notice ?: "", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.micro)
+            Text(notice ?: "", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
         }
 
         Spacer(Modifier.height(Space.s))
 
         GlassSurface(
             Modifier.fillMaxWidth(),
-            RoundedCornerShape(28.dp)
+            RoundedCornerShape(30.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = Space.m, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BasicTextField(
@@ -229,7 +216,7 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                     onValueChange = { input = it },
                     modifier = Modifier
                         .weight(1f)
-                        .padding(vertical = 10.dp),
+                        .padding(vertical = 12.dp),
                     textStyle = TextStyle(color = Ink, fontSize = Type.body),
                     cursorBrush = SolidColor(Ink),
                     maxLines = 4,
@@ -247,7 +234,7 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
 
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(50.dp)
                         .clip(CircleShape)
                         .background(if (busy) Color.White.copy(alpha = 0.14f) else Ink)
                         .clickable(enabled = !busy) { send() },
@@ -256,7 +243,7 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                     Text(
                         if (busy) "…" else "↑",
                         color = if (busy) Ink.copy(alpha = Alpha.tertiary) else Color.Black,
-                        fontSize = Type.title
+                        fontSize = 24.sp
                     )
                 }
             }
@@ -266,38 +253,24 @@ fun ChatScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = Space.s),
-            horizontalArrangement = Arrangement.spacedBy(Space.m)
+            horizontalArrangement = Arrangement.spacedBy(Space.xs)
         ) {
-            Text(
-                "Mémoriser",
-                color = Ink.copy(alpha = Alpha.tertiary),
-                fontSize = Type.micro,
-                modifier = Modifier
-                    .clickable {
-                        val last = turns.lastOrNull { it.role == "user" }
-                        if (last == null) {
-                            notice = "Rien à mémoriser."
-                        } else {
-                            store.remember(last.content)
-                            notice = "Ajouté à la mémoire de WIN."
-                        }
-                    }
-                    .padding(vertical = 6.dp)
-            )
-            Text(
-                "Effacer",
-                color = Ink.copy(alpha = Alpha.tertiary),
-                fontSize = Type.micro,
-                modifier = Modifier
-                    .clickable {
-                        turns = emptyList()
-                        store.clearHistory()
-                        streaming = ""
-                        error = null
-                        notice = null
-                    }
-                    .padding(vertical = 6.dp)
-            )
+            TextAction("Mémoriser") {
+                val last = turns.lastOrNull { it.role == "user" }
+                if (last == null) {
+                    notice = "Rien à mémoriser."
+                } else {
+                    store.remember(last.content)
+                    notice = "Ajouté à la mémoire de WIN."
+                }
+            }
+            TextAction("Effacer", muted = true) {
+                turns = emptyList()
+                store.clearHistory()
+                streaming = ""
+                error = null
+                notice = null
+            }
         }
 
         Spacer(Modifier.height(Space.m))
@@ -311,8 +284,9 @@ private fun TurnBubble(turn: ChatTurn) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.86f)
-                    .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(Radius.small))
-                    .padding(horizontal = Space.m, vertical = Space.s)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color.White.copy(alpha = 0.11f))
+                    .padding(horizontal = 18.dp, vertical = 14.dp)
             ) {
                 Text(turn.content, color = Ink, fontSize = Type.body)
             }
@@ -320,14 +294,14 @@ private fun TurnBubble(turn: ChatTurn) {
     } else {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             GlassSurface(
-                Modifier.fillMaxWidth(0.9f),
-                RoundedCornerShape(Radius.small)
+                Modifier.fillMaxWidth(0.92f),
+                RoundedCornerShape(22.dp)
             ) {
                 Text(
                     turn.content,
                     color = Ink.copy(alpha = Alpha.primary),
                     fontSize = Type.body,
-                    modifier = Modifier.padding(horizontal = Space.m, vertical = Space.s)
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)
                 )
             }
         }

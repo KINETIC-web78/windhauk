@@ -173,13 +173,13 @@ private fun SideBar(current: Destination, onSelect: (Destination) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .width(292.dp)
+            .width(304.dp)
             .background(Color(0xFF07080B))
             .padding(horizontal = Space.l, vertical = Space.xxl),
         verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
         WinSphere(
-            diameter = 46.dp,
+            diameter = 56.dp,
             expression = WinExpression.Happy,
             animate = false
         )
@@ -188,10 +188,10 @@ private fun SideBar(current: Destination, onSelect: (Destination) -> Unit) {
 
         Text(
             text = "WINDHAUK",
-            color = Ink.copy(alpha = Alpha.tertiary),
+            color = Ink.copy(alpha = 0.52f),
             fontSize = Type.micro,
             fontWeight = FontWeight.Medium,
-            letterSpacing = 3.sp
+            letterSpacing = 3.2.sp
         )
 
         Spacer(Modifier.height(Space.l))
@@ -201,12 +201,12 @@ private fun SideBar(current: Destination, onSelect: (Destination) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onSelect(item) }
-                    .padding(vertical = 13.dp),
+                    .padding(vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     Modifier
-                        .width(if (item == current) 18.dp else 6.dp)
+                        .width(if (item == current) 22.dp else 6.dp)
                         .height(1.dp)
                         .background(if (item == current) Ink else Ink.copy(alpha = 0.16f))
                 )
@@ -214,7 +214,8 @@ private fun SideBar(current: Destination, onSelect: (Destination) -> Unit) {
                 Text(
                     text = item.label,
                     color = if (item == current) Ink else Ink.copy(alpha = Alpha.secondary),
-                    fontSize = Type.body
+                    fontSize = 18.sp,
+                    fontWeight = if (item == current) FontWeight.Medium else FontWeight.Normal
                 )
             }
         }
@@ -222,7 +223,7 @@ private fun SideBar(current: Destination, onSelect: (Destination) -> Unit) {
         Spacer(Modifier.weight(1f))
 
         Text(
-            text = "0.2.0",
+            text = "0.4.0",
             color = Ink.copy(alpha = Alpha.tertiary),
             fontSize = Type.micro
         )

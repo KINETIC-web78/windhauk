@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
@@ -31,12 +33,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.windhauk.data.Store
 import dev.windhauk.ui.glass.GlassSurface
 import dev.windhauk.ui.theme.Alpha
+import dev.windhauk.ui.theme.FieldLabel
 import dev.windhauk.ui.theme.Ink
+import dev.windhauk.ui.theme.PrimaryAction
 import dev.windhauk.ui.theme.Radius
+import dev.windhauk.ui.theme.ScreenHeader
+import dev.windhauk.ui.theme.SectionTitle
 import dev.windhauk.ui.theme.Space
+import dev.windhauk.ui.theme.TextAction
 import dev.windhauk.ui.theme.Type
 import org.json.JSONObject
 
@@ -92,21 +100,7 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
     ) {
         Spacer(Modifier.height(Space.xxl))
 
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Music Studio", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
-            Text(
-                "Menu",
-                color = Ink.copy(alpha = Alpha.secondary),
-                fontSize = Type.caption,
-                modifier = Modifier
-                    .clickable(onClick = onMenu)
-                    .padding(8.dp)
-            )
-        }
+        ScreenHeader(title = "Music Studio", onMenu = onMenu)
 
         Spacer(Modifier.height(Space.l))
 
@@ -115,6 +109,7 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
             onValueChange = { title = it; persist() },
             placeholder = { Text("Titre du morceau", color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.body) },
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
             textStyle = TextStyle(color = Ink, fontSize = Type.body),
             singleLine = true
         )
@@ -126,6 +121,7 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
             onValueChange = { style = it; persist() },
             placeholder = { Text("Style : ambient, drill, piano...", color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.body) },
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
             textStyle = TextStyle(color = Ink, fontSize = Type.body),
             singleLine = true
         )
@@ -137,38 +133,36 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
             onValueChange = { mood = it; persist() },
             placeholder = { Text("Ambiance : nocturne, tendue, lumineuse...", color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.body) },
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
             textStyle = TextStyle(color = Ink, fontSize = Type.body),
             singleLine = true
         )
 
         Spacer(Modifier.height(Space.l))
 
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Tempo", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-            Spacer(Modifier.width(Space.m))
-            GlassSurface(
-                Modifier.clickable { bpm = (bpm - 2).coerceAtLeast(50); persist() },
-                RoundedCornerShape(Radius.small)
-            ) {
-                Text("-", color = Ink, fontSize = Type.title, modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                FieldLabel("Tempo")
+                Spacer(Modifier.height(2.dp))
+                Text(bpm.toString() + " BPM", color = Ink, fontSize = 32.sp, fontWeight = FontWeight.Medium)
             }
-            Spacer(Modifier.width(Space.m))
-            Text(bpm.toString() + " BPM", color = Ink, fontSize = Type.body)
-            Spacer(Modifier.width(Space.m))
-            GlassSurface(
-                Modifier.clickable { bpm = (bpm + 2).coerceAtMost(200); persist() },
-                RoundedCornerShape(Radius.small)
-            ) {
-                Text("+", color = Ink, fontSize = Type.title, modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TempoButton("-") { bpm = (bpm - 2).coerceAtLeast(50); persist() }
+                Spacer(Modifier.width(12.dp))
+                TempoButton("+") { bpm = (bpm + 2).coerceAtMost(200); persist() }
             }
         }
 
-        Spacer(Modifier.height(Space.l))
+        Spacer(Modifier.height(Space.xl))
 
-        Text("Structure", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-        Spacer(Modifier.height(Space.s))
+        SectionTitle("Structure")
+        Spacer(Modifier.height(Space.m))
 
-        Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
             available.forEach { section ->
                 val active = sections.contains(section)
                 GlassSurface(
@@ -183,84 +177,66 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = Space.m, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(section, color = Ink, fontSize = Type.body)
+                        Text(section, color = Ink, fontSize = Type.body, fontWeight = FontWeight.Medium)
                         Text(
-                            if (active) "inclus" else "retire",
-                            color = Ink.copy(alpha = Alpha.tertiary),
-                            fontSize = Type.micro
+                            if (active) "inclus" else "retiré",
+                            color = Ink.copy(alpha = if (active) 0.90f else Alpha.tertiary),
+                            fontSize = Type.caption,
+                            fontWeight = if (active) FontWeight.Medium else FontWeight.Normal
                         )
                     }
                 }
             }
         }
 
-        Spacer(Modifier.height(Space.l))
+        Spacer(Modifier.height(Space.xl))
 
-        GlassSurface(
-            Modifier
-                .fillMaxWidth()
-                .clickable {
-                    val text = brief()
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("Brief WINDHAUK", text))
-                    store.writeText("music_brief", text)
-                    notice = "Brief copie. Colle-le dans Twin pour générer l'audio."
-                },
-            RoundedCornerShape(Radius.control)
-        ) {
-            Box(Modifier.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-                Text("Générer le brief", color = Ink, fontSize = Type.caption)
-            }
+        PrimaryAction("Générer le brief") {
+            val text = brief()
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("Brief WINDHAUK", text))
+            store.writeText("music_brief", text)
+            notice = "Brief copié. Colle-le dans Twin pour générer l'audio."
         }
 
-        Spacer(Modifier.height(Space.s))
+        Spacer(Modifier.height(Space.xs))
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            Text(
-                "Partager",
-                color = Ink.copy(alpha = Alpha.secondary),
-                fontSize = Type.micro,
-                modifier = Modifier
-                    .clickable {
-                        val send = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, "Brief musical WINDHAUK")
-                            putExtra(Intent.EXTRA_TEXT, brief())
-                        }
-                        context.startActivity(Intent.createChooser(send, "Envoyer le brief"))
-                    }
-                    .padding(vertical = 6.dp)
-            )
-            Text(
-                "Réinitialiser",
-                color = Ink.copy(alpha = Alpha.tertiary),
-                fontSize = Type.micro,
-                modifier = Modifier
-                    .clickable {
-                        title = ""
-                        style = ""
-                        mood = ""
-                        bpm = 96
-                        sections = listOf("Intro", "Couplet", "Refrain")
-                        persist()
-                        notice = "Projet réinitialisé."
-                    }
-                    .padding(vertical = 6.dp)
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Space.xs)
+        ) {
+            TextAction("Partager") {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "Brief musical WINDHAUK")
+                    putExtra(Intent.EXTRA_TEXT, brief())
+                }
+                context.startActivity(Intent.createChooser(send, "Envoyer le brief"))
+            }
+            TextAction("Réinitialiser", muted = true) {
+                title = ""
+                style = ""
+                mood = ""
+                bpm = 96
+                sections = listOf("Intro", "Couplet", "Refrain")
+                persist()
+                notice = "Projet réinitialisé."
+            }
         }
 
         if (notice != null) {
             Spacer(Modifier.height(Space.s))
-            Text(notice ?: "", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.micro)
+            Text(notice ?: "", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
         }
 
-        Spacer(Modifier.height(Space.l))
+        Spacer(Modifier.height(Space.xl))
 
-        Text("Apercu", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-        Spacer(Modifier.height(Space.s))
+        SectionTitle("Aperçu")
+        Spacer(Modifier.height(Space.m))
 
         GlassSurface(Modifier.fillMaxWidth(), RoundedCornerShape(Radius.card)) {
             Text(
@@ -272,5 +248,19 @@ fun MusicScreen(store: Store, onMenu: () -> Unit) {
         }
 
         Spacer(Modifier.height(Space.xxl))
+    }
+}
+
+@Composable
+private fun TempoButton(symbol: String, onClick: () -> Unit) {
+    GlassSurface(
+        Modifier
+            .size(56.dp)
+            .clickable(onClick = onClick),
+        CircleShape
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(symbol, color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Light)
+        }
     }
 }

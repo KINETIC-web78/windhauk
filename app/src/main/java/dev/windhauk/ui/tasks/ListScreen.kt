@@ -26,12 +26,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.windhauk.data.Store
 import dev.windhauk.data.Task
 import dev.windhauk.ui.glass.GlassSurface
 import dev.windhauk.ui.theme.Alpha
+import dev.windhauk.ui.theme.EmptyNote
 import dev.windhauk.ui.theme.Ink
+import dev.windhauk.ui.theme.PrimaryAction
 import dev.windhauk.ui.theme.Radius
+import dev.windhauk.ui.theme.ScreenHeader
 import dev.windhauk.ui.theme.Space
 import dev.windhauk.ui.theme.Type
 import java.util.UUID
@@ -53,21 +57,7 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
     ) {
         Spacer(Modifier.height(Space.xxl))
 
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("List", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
-            GlassSurface(Modifier.clickable(onClick = onMenu), RoundedCornerShape(Radius.control)) {
-                Text(
-                    "Menu",
-                    color = Ink,
-                    fontSize = Type.caption,
-                    modifier = Modifier.padding(horizontal = Space.m, vertical = 10.dp)
-                )
-            }
-        }
+        ScreenHeader(title = "Liste", onMenu = onMenu)
 
         Spacer(Modifier.height(Space.l))
 
@@ -82,37 +72,26 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
                 )
             },
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
             textStyle = androidx.compose.ui.text.TextStyle(color = Ink, fontSize = Type.body),
             singleLine = true
         )
 
-        Spacer(Modifier.height(Space.s))
+        Spacer(Modifier.height(Space.m))
 
-        GlassSurface(
-            Modifier
-                .fillMaxWidth()
-                .clickable {
-                    val title = draft.trim()
-                    if (title.isNotEmpty()) {
-                        persist(tasks + Task(UUID.randomUUID().toString(), title))
-                        draft = ""
-                    }
-                },
-            RoundedCornerShape(Radius.control)
-        ) {
-            Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
-                Text("Ajouter", color = Ink, fontSize = Type.caption)
+        PrimaryAction("Ajouter") {
+            val title = draft.trim()
+            if (title.isNotEmpty()) {
+                persist(tasks + Task(UUID.randomUUID().toString(), title))
+                draft = ""
             }
         }
 
-        Spacer(Modifier.height(Space.l))
+        Spacer(Modifier.height(Space.xl))
 
         if (tasks.isEmpty()) {
-            Text(
-                "Aucune tâche pour le moment.",
-                color = Ink.copy(alpha = Alpha.tertiary),
-                fontSize = Type.body
-            )
+            Spacer(Modifier.height(Space.l))
+            EmptyNote("Aucune tâche pour le moment.")
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 items(tasks) { task ->
@@ -130,7 +109,7 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
                                 color = Ink.copy(alpha = if (task.done) Alpha.tertiary else Alpha.primary),
                                 fontSize = Type.body,
                                 textDecoration = if (task.done) TextDecoration.LineThrough else TextDecoration.None,
-                                modifier = Modifier.padding(horizontal = Space.m, vertical = 14.dp)
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
                             )
                         }
                         Spacer(Modifier.size(8.dp))
@@ -138,12 +117,13 @@ fun ListScreen(store: Store, onMenu: () -> Unit) {
                             Modifier.clickable { persist(tasks.filterNot { it.id == task.id }) },
                             RoundedCornerShape(Radius.small)
                         ) {
-                            Text(
-                                "x",
-                                color = Ink.copy(alpha = Alpha.secondary),
-                                fontSize = Type.body,
-                                modifier = Modifier.padding(horizontal = Space.m, vertical = 14.dp)
-                            )
+                            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                                Text(
+                                    "×",
+                                    color = Ink.copy(alpha = Alpha.secondary),
+                                    fontSize = 24.sp
+                                )
+                            }
                         }
                     }
                 }

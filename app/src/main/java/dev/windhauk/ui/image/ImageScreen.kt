@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -37,9 +40,15 @@ import androidx.compose.ui.unit.dp
 import dev.windhauk.data.Store
 import dev.windhauk.ui.glass.GlassSurface
 import dev.windhauk.ui.theme.Alpha
+import dev.windhauk.ui.theme.Chip
+import dev.windhauk.ui.theme.FieldLabel
 import dev.windhauk.ui.theme.Ink
+import dev.windhauk.ui.theme.PrimaryAction
 import dev.windhauk.ui.theme.Radius
+import dev.windhauk.ui.theme.ScreenHeader
+import dev.windhauk.ui.theme.SectionTitle
 import dev.windhauk.ui.theme.Space
+import dev.windhauk.ui.theme.TextAction
 import dev.windhauk.ui.theme.Type
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -51,6 +60,7 @@ import java.net.URL
 
 private val styles = listOf("minimal", "editorial", "cinématique", "produit", "abstrait")
 private val sizes = listOf("1024x1024", "1024x1536", "1536x1024")
+private val sizeLabels = mapOf("1024x1024" to "Carré", "1024x1536" to "Portrait", "1536x1024" to "Paysage")
 
 fun imageFolder(context: Context): File {
     val folder = File(context.filesDir, "images")
@@ -58,6 +68,7 @@ fun imageFolder(context: Context): File {
     return folder
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
@@ -102,105 +113,73 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
     ) {
         Spacer(Modifier.height(Space.xxl))
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Image Studio", color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
-            Text(
-                "Menu",
-                color = Ink.copy(alpha = Alpha.secondary),
-                fontSize = Type.caption,
-                modifier = Modifier
-                    .clickable(onClick = onMenu)
-                    .padding(8.dp)
-            )
-        }
+        ScreenHeader(title = "Image Studio", onMenu = onMenu)
 
         Spacer(Modifier.height(Space.l))
 
+        FieldLabel("Ton idée")
+        Spacer(Modifier.height(Space.s))
         OutlinedTextField(
             value = prompt,
             onValueChange = { prompt = it; store.writeText("image_prompt", it) },
             placeholder = { Text("Décris l'image en une phrase", color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.body) },
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
             textStyle = TextStyle(color = Ink, fontSize = Type.body),
             maxLines = 4
         )
 
-        Spacer(Modifier.height(Space.m))
+        Spacer(Modifier.height(Space.l))
 
-        Text("Style", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-        Spacer(Modifier.height(Space.xs))
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        FieldLabel("Style")
+        Spacer(Modifier.height(Space.s))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            verticalArrangement = Arrangement.spacedBy(Space.s)
+        ) {
             styles.forEach { item ->
-                GlassSurface(
-                    Modifier.clickable { style = item },
-                    RoundedCornerShape(Radius.small)
-                ) {
-                    Text(
-                        item,
-                        color = if (style == item) Ink else Ink.copy(alpha = Alpha.tertiary),
-                        fontSize = Type.micro,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(Space.m))
-
-        Text("Format", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-        Spacer(Modifier.height(Space.xs))
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            sizes.forEach { item ->
-                GlassSurface(
-                    Modifier.clickable { size = item },
-                    RoundedCornerShape(Radius.small)
-                ) {
-                    Text(
-                        item,
-                        color = if (size == item) Ink else Ink.copy(alpha = Alpha.tertiary),
-                        fontSize = Type.micro,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                    )
-                }
+                Chip(item.replaceFirstChar { it.uppercase() }, selected = style == item) { style = item }
             }
         }
 
         Spacer(Modifier.height(Space.l))
 
-        GlassSurface(
-            Modifier
-                .fillMaxWidth()
-                .clickable(enabled = !busy) { generate() },
-            RoundedCornerShape(Radius.control)
+        FieldLabel("Format")
+        Spacer(Modifier.height(Space.s))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            verticalArrangement = Arrangement.spacedBy(Space.s)
         ) {
-            Box(Modifier.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    when {
-                        busy -> "Génération en cours"
-                        store.imageKey.isEmpty() -> "Non configuré"
-                        else -> "Generer"
-                    },
-                    color = if (store.imageKey.isEmpty()) Ink.copy(alpha = Alpha.tertiary) else Ink,
-                    fontSize = Type.caption
-                )
+            sizes.forEach { item ->
+                Chip(sizeLabels[item] ?: item, selected = size == item) { size = item }
             }
+        }
+
+        Spacer(Modifier.height(Space.xl))
+
+        val ready = store.imageKey.isNotEmpty()
+        PrimaryAction(
+            label = when {
+                busy -> "Génération en cours…"
+                !ready -> "Non configuré"
+                else -> "Générer l'image"
+            },
+            enabled = ready && !busy
+        ) { generate() }
+
+        if (!ready) {
+            Spacer(Modifier.height(Space.xs))
+            TextAction("Ouvrir les paramètres") { onOpenSettings() }
         }
 
         if (error != null) {
             Spacer(Modifier.height(Space.s))
-            Text(error ?: "", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.micro)
-            Text(
-                "Ouvrir les paramètres",
-                color = Ink,
-                fontSize = Type.micro,
-                modifier = Modifier
-                    .clickable { onOpenSettings() }
-                    .padding(vertical = 6.dp)
-            )
+            Text(error ?: "", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
+            TextAction("Ouvrir les paramètres") { onOpenSettings() }
         }
 
         if (resultFile != null) {
-            Spacer(Modifier.height(Space.l))
+            Spacer(Modifier.height(Space.xl))
             val bitmap = remember(resultFile) { BitmapFactory.decodeFile(resultFile) }
             if (bitmap != null) {
                 Image(
@@ -210,14 +189,15 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height((bitmap.height.toFloat() / bitmap.width.toFloat() * 320f).dp)
+                        .clip(RoundedCornerShape(24.dp))
                 )
             }
         }
 
         if (history.isNotEmpty()) {
-            Spacer(Modifier.height(Space.l))
-            Text("Dernières images", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.caption)
-            Spacer(Modifier.height(Space.s))
+            Spacer(Modifier.height(Space.xl))
+            SectionTitle("Dernières images")
+            Spacer(Modifier.height(Space.m))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 history.take(3).forEach { path ->
                     val thumb = remember(path) { BitmapFactory.decodeFile(path) }
@@ -229,6 +209,7 @@ fun ImageScreen(store: Store, onMenu: () -> Unit, onOpenSettings: () -> Unit) {
                             modifier = Modifier
                                 .width(96.dp)
                                 .height(96.dp)
+                                .clip(RoundedCornerShape(18.dp))
                                 .clickable { resultFile = path }
                         )
                     }

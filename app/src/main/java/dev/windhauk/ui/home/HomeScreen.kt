@@ -49,14 +49,14 @@ fun HomeScreen(store: Store, onNavigate: (Destination) -> Unit, onMenu: () -> Un
     ) {
         Spacer(Modifier.height(Space.xxl))
         BrandHeader(onMenu = onMenu)
-        Spacer(Modifier.height(Space.xl))
+        Spacer(Modifier.height(Space.l))
         HeroTitle(greeting)
         Spacer(Modifier.height(Space.xs))
         Text("Je suis WIN.", color = Ink.copy(alpha = Alpha.secondary), fontSize = Type.body)
 
         Spacer(Modifier.weight(0.55f))
         WinSphere(
-            diameter = 232.dp,
+            diameter = 200.dp,
             expression = WinExpression.Happy,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )

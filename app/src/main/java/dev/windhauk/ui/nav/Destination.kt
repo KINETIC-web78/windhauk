@@ -5,7 +5,7 @@ enum class Destination(val label: String) {
     Chat("Chat"),
     Music("Music Studio"),
     Image("Image Studio"),
-    Tasks("List"),
+    Tasks("Liste"),
     Library("Bibliothèque"),
     Settings("Paramètres")
 }
