@@ -47,7 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -e
+          set -eo pipefail
           VERSION="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)"
           APK="app/build/outputs/apk/debug/app-debug.apk"
           echo "Version publiee : $VERSION"
@@ -60,6 +60,12 @@ jobs:
             git commit -m "release: APK de developpement $VERSION"
             git push
           fi
-          if gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release upload "v$VERSION" "$APK#windhauk-$VERSION-debug.apk" --clobber
+          echo "gh version : $(gh --version | head -1)"
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$VERSION trouvee, envoi de l'APK."
+            gh release upload "v$VERSION" "$APK#windhauk-$VERSION-debug.apk" --repo "$GITHUB_REPOSITORY" --clobber
+            echo "APK attache a la release v$VERSION."
+          else
+            echo "ATTENTION : release v$VERSION introuvable, APK non attache."
+            gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" || true
           fi
