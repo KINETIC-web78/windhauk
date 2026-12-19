@@ -69,8 +69,8 @@ fun WinCharacter(
         label = "drift"
     )
     val tilt by clock.animateFloat(
-        initialValue = -18f,
-        targetValue = -8f,
+        initialValue = -15f,
+        targetValue = -9f,
         animationSpec = infiniteRepeatable(tween(7200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "tilt"
     )
@@ -128,7 +128,7 @@ fun WinCharacter(
 
         val headR = 25f * u * breathValue
         val headCy = cy - 12f * u + driftValue * 1.3f * u
-        val bodyCy = cy + 15f * u + driftValue * 0.9f * u
+        val bodyCy = cy + 26.5f * u + driftValue * 0.9f * u
         val eyeY = headCy - 1.5f * u
         val eyeDx = 9.4f * u
         val eyeSize = 6.4f * u
@@ -142,8 +142,8 @@ fun WinCharacter(
                     center = Offset(cx, cy + 41f * u),
                     radius = 30f * u
                 ),
-                topLeft = Offset(cx - 33f * u, cy + 33f * u),
-                size = Size(66f * u, 16f * u)
+                topLeft = Offset(cx - 30f * u, cy + 44f * u),
+                size = Size(60f * u, 12f * u)
             )
 
             rotate(degrees = tiltValue, pivot = Offset(cx, cy + 2f * u)) {
@@ -152,46 +152,46 @@ fun WinCharacter(
                     startAngle = 178f,
                     sweepAngle = 196f,
                     useCenter = false,
-                    topLeft = Offset(cx - 33f * u, bodyCy - 19f * u),
-                    size = Size(66f * u, 40f * u),
-                    style = Stroke(width = 2.1f * u, cap = StrokeCap.Round)
+                    topLeft = Offset(cx - 26f * u, cy + 24f * u),
+                    size = Size(52f * u, 17f * u),
+                    style = Stroke(width = 1.7f * u, cap = StrokeCap.Round)
                 )
             }
 
             drawRoundRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(Color(0xFF1B212B), Core),
-                    startY = bodyCy - 15f * u,
-                    endY = bodyCy + 16f * u
+                    startY = bodyCy - 19.75f * u,
+                    endY = bodyCy + 19.75f * u
                 ),
-                topLeft = Offset(cx - 11.5f * u, bodyCy - 15f * u),
-                size = Size(23f * u, 30f * u),
-                cornerRadius = CornerRadius(11.5f * u)
+                topLeft = Offset(cx - 10f * u, bodyCy - 19.75f * u),
+                size = Size(20f * u, 39.5f * u),
+                cornerRadius = CornerRadius(10f * u)
             )
             drawRoundRect(
                 color = GlassRim.copy(alpha = 0.42f),
-                topLeft = Offset(cx - 11.5f * u, bodyCy - 15f * u),
-                size = Size(23f * u, 30f * u),
-                cornerRadius = CornerRadius(11.5f * u),
+                topLeft = Offset(cx - 10f * u, bodyCy - 19.75f * u),
+                size = Size(20f * u, 39.5f * u),
+                cornerRadius = CornerRadius(10f * u),
                 style = Stroke(width = 0.9f * u)
             )
 
             listOf(-1f, 1f).forEach { side ->
-                val lobeCx = cx + side * (headR + 3.2f * u)
-                val lobeCy = headCy + 3.5f * u
+                val lobeCx = cx + side * (headR + 1f * u)
+                val lobeCy = headCy + 5.5f * u
                 drawOval(
                     brush = Brush.radialGradient(
                         colors = listOf(CoreHigh, Core),
                         center = Offset(lobeCx - 1.4f * u, lobeCy - 2.4f * u),
                         radius = 7f * u
                     ),
-                    topLeft = Offset(lobeCx - 4.2f * u, lobeCy - 6.6f * u),
-                    size = Size(8.4f * u, 13.2f * u)
+                    topLeft = Offset(lobeCx - 3.6f * u, lobeCy - 5.4f * u),
+                    size = Size(7.2f * u, 10.8f * u)
                 )
                 drawOval(
                     color = GlassRim.copy(alpha = 0.35f),
-                    topLeft = Offset(lobeCx - 4.2f * u, lobeCy - 6.6f * u),
-                    size = Size(8.4f * u, 13.2f * u),
+                    topLeft = Offset(lobeCx - 3.6f * u, lobeCy - 5.4f * u),
+                    size = Size(7.2f * u, 10.8f * u),
                     style = Stroke(width = 0.8f * u)
                 )
             }
@@ -322,9 +322,9 @@ fun WinCharacter(
                     startAngle = 2f,
                     sweepAngle = 176f,
                     useCenter = false,
-                    topLeft = Offset(cx - 33f * u, bodyCy - 19f * u),
-                    size = Size(66f * u, 40f * u),
-                    style = Stroke(width = 2.1f * u, cap = StrokeCap.Round)
+                    topLeft = Offset(cx - 26f * u, cy + 24f * u),
+                    size = Size(52f * u, 17f * u),
+                    style = Stroke(width = 1.7f * u, cap = StrokeCap.Round)
                 )
             }
 
@@ -334,13 +334,13 @@ fun WinCharacter(
                     startY = cy + 33f * u,
                     endY = cy + 40f * u
                 ),
-                topLeft = Offset(cx - 13f * u, cy + 32f * u),
-                size = Size(26f * u, 8f * u)
+                topLeft = Offset(cx - 10f * u, cy + 42f * u),
+                size = Size(20f * u, 5.2f * u)
             )
             drawOval(
                 color = GlassRim.copy(alpha = 0.28f),
-                topLeft = Offset(cx - 13f * u, cy + 32f * u),
-                size = Size(26f * u, 8f * u),
+                topLeft = Offset(cx - 10f * u, cy + 40f * u),
+                size = Size(20f * u, 5.4f * u),
                 style = Stroke(width = 0.8f * u)
             )
         }

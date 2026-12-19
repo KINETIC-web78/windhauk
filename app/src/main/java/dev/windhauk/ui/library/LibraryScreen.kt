@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.windhauk.data.Store
 import dev.windhauk.ui.glass.GlassSurface
 import dev.windhauk.ui.image.imageFolder
@@ -67,13 +68,13 @@ fun LibraryScreen(store: Store, onMenu: () -> Unit, onOpenChat: () -> Unit) {
         Spacer(Modifier.height(Space.l))
 
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            Stat("Messages", turns.size.toString())
-            Spacer(Modifier.width(Space.xs))
-            Stat("Tâches", tasks.size.toString())
-            Spacer(Modifier.width(Space.xs))
-            Stat("Mémoire", facts.size.toString())
-            Spacer(Modifier.width(Space.xs))
-            Stat("Images", images.size.toString())
+            Stat("Messages", turns.size.toString(), Modifier.weight(1f))
+            Stat("Tâches", tasks.size.toString(), Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(Space.s))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Stat("Souvenirs", facts.size.toString(), Modifier.weight(1f))
+            Stat("Images", images.size.toString(), Modifier.weight(1f))
         }
 
         Spacer(Modifier.height(Space.l))
@@ -162,11 +163,11 @@ fun LibraryScreen(store: Store, onMenu: () -> Unit, onOpenChat: () -> Unit) {
 }
 
 @Composable
-private fun Stat(label: String, value: String) {
-    GlassSurface(Modifier.width(78.dp), RoundedCornerShape(Radius.small)) {
-        Column(Modifier.padding(horizontal = Space.s, vertical = Space.s)) {
-            Text(value, color = Ink, fontSize = Type.title, fontWeight = FontWeight.Light)
-            Text(label, color = Ink.copy(alpha = Alpha.tertiary), fontSize = Type.micro)
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    GlassSurface(modifier.height(96.dp), RoundedCornerShape(26.dp)) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+            Text(value, color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Light)
+            Text(label, color = Ink.copy(alpha = 0.38f), fontSize = Type.caption)
         }
     }
 }
