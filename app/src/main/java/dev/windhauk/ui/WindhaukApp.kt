@@ -6,9 +6,9 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -96,14 +96,7 @@ fun WindhaukApp(initialDestination: String? = null) {
         if (initialDestination != null) destination = routeOf(initialDestination)
     }
 
-    val menuWidth by animateDpAsState(
-        targetValue = if (menuOpen) 272.dp else 0.dp,
-        animationSpec = spring(stiffness = 420f),
-        label = "menuWidth"
-    )
-
-    Box(Modifier.fillMaxSize()) {
-        Ambient()
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
 
         AnimatedContent(
             targetState = destination,
@@ -153,77 +146,25 @@ fun WindhaukApp(initialDestination: String? = null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.55f))
+                    .background(Color.Black.copy(alpha = 0.78f))
                     .clickable { menuOpen = false }
             )
         }
 
-        Row(Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(menuWidth)
-            ) {
-                if (menuWidth > 0.dp) {
-                    SideBar(
-                        current = destination,
-                        onSelect = {
-                            destination = it
-                            menuOpen = false
-                        }
-                    )
+        AnimatedVisibility(
+            visible = menuOpen,
+            enter = slideInHorizontally(tween(280)) { -it } + fadeIn(tween(180)),
+            exit = slideOutHorizontally(tween(220)) { -it } + fadeOut(tween(160)),
+            modifier = Modifier.fillMaxHeight()
+        ) {
+            SideBar(
+                current = destination,
+                onSelect = {
+                    destination = it
+                    menuOpen = false
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Ambient() {
-    val transition = rememberInfiniteTransition(label = "ambient")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(20000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "phase"
-    )
-
-    Canvas(Modifier.fillMaxSize()) {
-        drawRect(
-            brush = Brush.verticalGradient(
-                listOf(Color(0xFF0B0D14), Color(0xFF050506), Color(0xFF000000))
             )
-        )
-        val glow = size.maxDimension * 0.95f
-        val top = Offset(
-            size.width * (0.18f + 0.24f * phase),
-            size.height * (0.14f + 0.05f * phase)
-        )
-        val bottom = Offset(
-            size.width * (0.86f - 0.26f * phase),
-            size.height * (0.76f - 0.08f * phase)
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(Color(0x33406EFF), Color(0x00000000)),
-                center = top,
-                radius = glow
-            ),
-            radius = glow,
-            center = top
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(Color(0x1F7FB0FF), Color(0x00000000)),
-                center = bottom,
-                radius = glow * 0.8f
-            ),
-            radius = glow * 0.8f,
-            center = bottom
-        )
+        }
     }
 }
 
@@ -232,7 +173,8 @@ private fun SideBar(current: Destination, onSelect: (Destination) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .background(Color(0xF20A0B0F))
+            .width(292.dp)
+            .background(Color(0xFF07080B))
             .padding(horizontal = Space.l, vertical = Space.xxl),
         verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
